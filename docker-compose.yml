@@ -1,0 +1,23 @@
+# ROZGRZEWKA - sprawdza, że Docker działa, i pobiera wszystko, co potrzebne.
+# Na warsztacie ten plik zostanie podmieniony po odblokowaniu kodu.
+services:
+  web:
+    build: ./node-app
+    command: ["node", "-e", "require('http').createServer((q,s)=>{s.setHeader('Content-Type','text/plain; charset=utf-8');s.end('✅ Docker działa! Port 3000 OK. Do zobaczenia na warsztacie.')}).listen(3000,()=>console.log('OK - otwórz http://localhost:3000'))"]
+    ports:
+      - "127.0.0.1:3000:3000"
+
+  reports:
+    build: ./flask-app
+    command: ["python", "-c", "from flask import Flask; a=Flask('t'); a.get('/')(lambda: '✅ Serwis raportów działa! Port 5055 OK.'); a.run(host='0.0.0.0', port=5000)"]
+    ports:
+      - "127.0.0.1:5055:5000"
+
+  # Użycie na warsztacie:  docker compose run --rm odblokuj HASŁO
+  odblokuj:
+    build: ./node-app
+    profiles: ["odblokuj"]
+    working_dir: /work
+    volumes:
+      - .:/work
+    entrypoint: ["node", "/work/odblokuj.js"]
